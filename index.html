@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIME WARP — A Temporal Mystery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e14; --bg2:#0a1628; --panel:#121a26; --panel2:#161b26;
+  --line:#233040; --ink:#dce6f2; --dim:#8ba0b8; --faint:#5a6e86;
+  --green:#2ecc71; --green2:#27ae60; --amber:#e8b45a; --cyan:#22d3ee; --violet:#a78bfa;
+  --red:#ff5d6c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 700px at 70% -10%, #0d1c33 0%, var(--bg) 55%) fixed, var(--bg);
+  color:var(--ink); font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  overflow:hidden; user-select:none;
+}
+.screen{position:fixed;inset:0;display:none}
+.screen.active{display:flex}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:14px 34px;border-radius:14px;
+  font-weight:800;font-size:16px;letter-spacing:2px;color:#04120a;
+  background:linear-gradient(135deg,#3fe08a,#1fb56a);box-shadow:0 0 34px rgba(46,204,113,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s ease, box-shadow .2s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 46px rgba(46,204,113,.55), inset 0 1px 0 rgba(255,255,255,.35)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.ghost{background:rgba(20,30,46,.6);color:var(--ink);border:1px solid var(--line);box-shadow:none;letter-spacing:1px}
+.btn.ghost:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 20px rgba(46,204,113,.15)}
+
+/* ---------- TITLE ---------- */
+#screen-title{flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#title-canvas{position:absolute;inset:0;width:100%;height:100%}
+.title-wrap{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 24px}
+.logo-line{font-size:13px;letter-spacing:8px;color:var(--green);font-weight:700;text-transform:uppercase;animation:fadeup 1s .2s both}
+h1.logo{
+  font-size:clamp(56px,11vw,130px);font-weight:900;line-height:.95;letter-spacing:4px;
+  background:linear-gradient(180deg,#fff 10%,#9fd8ff 45%,#4fa8e8 70%,#2ecc71 115%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(46,204,113,.35));
+  animation:fadeup 1s .35s both;
+}
+h1.logo .warp{display:inline-block;background:linear-gradient(180deg,#fff,#b9a7ff 40%,#a78bfa 70%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font-size:clamp(14px,2.2vw,19px);color:var(--dim);letter-spacing:3px;font-weight:500;animation:fadeup 1s .5s both}
+.tagline b{color:var(--cyan)}
+.hint-line{font-size:12px;color:var(--faint);letter-spacing:1px;margin-top:6px;animation:fadeup 1s .65s both}
+.diff-select{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:9px;animation:fadeup 1s .72s both}
+.diff-label{font-size:10px;letter-spacing:5px;color:var(--faint);font-weight:800}
+.diff-btns{display:flex;gap:10px}
+.diff-btn{padding:10px 26px;border-radius:999px;border:1px solid var(--line);background:rgba(12,18,28,.7);color:var(--dim);font-size:12.5px;font-weight:800;letter-spacing:2px;transition:.15s}
+.diff-btn:hover{border-color:var(--green);color:var(--green)}
+.diff-btn.sel{background:linear-gradient(135deg,#3fe08a,#1fb56a);color:#04120a;border-color:transparent;box-shadow:0 0 22px rgba(46,204,113,.4)}
+.start-btn{margin-top:22px;font-size:18px;padding:17px 52px;animation:fadeup 1s .8s both}
+.credits{position:absolute;bottom:18px;z-index:2;font-size:11px;color:var(--faint);letter-spacing:2px}
+@keyframes fadeup{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- BRIEFING ---------- */
+#screen-briefing{flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(900px 600px at 50% 30%, #0d1c33 0%, var(--bg) 70%)}
+.brief-card{position:relative;z-index:2;width:min(880px,92vw);max-height:86vh;overflow:auto;background:rgba(14,20,30,.78);border:1px solid var(--line);border-radius:22px;padding:44px 48px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.brief-card::-webkit-scrollbar{width:8px}.brief-card::-webkit-scrollbar-thumb{background:#233040;border-radius:8px}
+.brief-title{font-size:13px;letter-spacing:6px;color:var(--green);font-weight:800;text-transform:uppercase;margin-bottom:16px}
+#brief-text{font-size:17px;line-height:1.75;color:var(--ink);min-height:120px;white-space:pre-wrap}
+#brief-text .cur{display:inline-block;width:9px;height:18px;background:var(--green);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dossier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.dossier{background:linear-gradient(180deg,rgba(20,30,46,.7),rgba(13,19,30,.7));border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;transition:border-color .2s, transform .2s;cursor:pointer}
+.dossier:hover{border-color:var(--accent,#2ecc71);transform:translateY(-4px)}
+.dossier canvas.portrait{width:110px;height:110px;margin:0 auto 10px;display:block}
+.dossier h3{font-size:17px;font-weight:800;letter-spacing:1px}
+.dossier .role{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent,#2ecc71);font-weight:700;margin:4px 0 8px}
+.dossier p{font-size:12.5px;color:var(--dim);line-height:1.55}
+.brief-next{margin-top:26px;text-align:center}
+.skip-note{font-size:11px;color:var(--faint);margin-top:12px;letter-spacing:1px}
+
+/* ---------- GAME ---------- */
+#screen-game{flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+#game-wrap{position:relative;width:min(1400px,98vw);aspect-ratio:16/9;max-height:96vh;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.55);background:#070b11}
+#scene-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+#scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);mix-blend-mode:overlay;z-index:6}
+#darken{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 34%,rgba(0,0,0,.62) 100%),rgba(2,4,8,.30)}
+#objective{position:absolute;top:15px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(8,12,18,.78);border:1px solid var(--line);border-radius:999px;padding:7px 20px;font-size:11px;letter-spacing:2px;color:var(--dim);font-weight:700;backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap;max-width:52%;overflow:hidden;text-overflow:ellipsis}
+#objective b{color:var(--green)}
+#era-label{position:absolute;top:14px;left:16px;z-index:8;pointer-events:none}
+#era-label .era-name{font-size:20px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+#era-label .era-sub{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.hud{position:absolute;top:12px;right:14px;z-index:8;display:flex;align-items:center;gap:8px}
+.hud .pill{display:flex;align-items:center;gap:8px;background:rgba(12,18,28,.72);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;letter-spacing:1px;backdrop-filter:blur(8px);color:var(--dim)}
+.hud .pill b{color:var(--green);font-size:15px}
+.hud .hbtn{width:36px;height:36px;border-radius:50%;background:rgba(12,18,28,.72);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:.15s}
+.hud .hbtn:hover{border-color:var(--green);color:var(--green)}
+.hud .hbtn svg{width:17px;height:17px}
+#hint-bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(10,16,26,.8);border:1px solid var(--line);border-radius:999px;padding:9px 22px;font-size:13px;color:var(--dim);letter-spacing:.5px;backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap;text-align:center;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#hint-bar b{color:var(--cyan);font-weight:700}
+
+/* dialogue */
+#dialogue-panel{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:min(880px,92%);z-index:9;display:none}
+#dialogue-panel.open{display:flex;animation:slideup .25s ease}
+@keyframes slideup{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+.dlg{display:flex;gap:16px;background:rgba(10,16,26,.9);border:1px solid #2a3a52;border-radius:18px;padding:16px 20px;backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.6);cursor:pointer}
+.dlg .avatar{width:74px;height:74px;border-radius:14px;flex-shrink:0;background:#0d1522;border:1px solid var(--dlg,#2ecc71);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dlg .avatar canvas{width:100%;height:100%}
+.dlg .body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.dlg .name{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--dlg,#2ecc71);text-transform:uppercase;margin-bottom:5px}
+.dlg .name.glitchy{animation:glitchtxt 2.4s infinite}
+@keyframes glitchtxt{0%,88%,100%{text-shadow:0 0 0 transparent;transform:none}90%{text-shadow:-2px 0 #ff5d6c,2px 0 #22d3ee;transform:translateX(1px)}92%{text-shadow:2px 0 #ff5d6c,-2px 0 #22d3ee;transform:translateX(-1px)}94%{text-shadow:0 0 12px var(--violet);transform:none}}
+.dlg .text{font-size:15px;line-height:1.6;color:var(--ink);min-height:48px;white-space:pre-wrap}
+.dlg .text .cur{display:inline-block;width:8px;height:14px;background:var(--dlg,#2ecc71);vertical-align:-2px;animation:blink .9s steps(1) infinite}
+.dlg .cont{font-size:10px;color:var(--faint);letter-spacing:2px;text-align:right;margin-top:4px;animation:blink 1.4s steps(1) infinite}
+
+/* journal */
+#journal-panel{position:absolute;top:0;right:0;bottom:0;width:min(380px,86%);z-index:12;background:rgba(9,14,22,.94);border-left:1px solid var(--line);backdrop-filter:blur(16px);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column;padding:22px}
+#journal-panel.open{transform:translateX(0)}
+.jrn-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.jrn-head h2{font-size:16px;letter-spacing:3px;font-weight:900;text-transform:uppercase}
+.jrn-head .x{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--dim)}
+.jrn-head .x:hover{color:var(--red);border-color:var(--red)}
+.jrn-count{font-size:12px;color:var(--dim);letter-spacing:1px;margin-bottom:16px}
+.jrn-count b{color:var(--green)}
+.clue-item{background:linear-gradient(180deg,rgba(22,30,44,.75),rgba(15,21,33,.75));border:1px solid var(--line);border-left:3px solid var(--era,#2ecc71);border-radius:12px;padding:13px 15px;margin-bottom:10px}
+.clue-item .cl-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;letter-spacing:.5px}
+.clue-item .cl-era{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--era,#2ecc71);font-weight:700}
+.clue-item .cl-text{font-size:12.5px;color:var(--dim);line-height:1.6;margin-top:6px}
+.clue-locked{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12.5px;padding:10px 14px;border:1px dashed #233040;border-radius:12px;margin-bottom:10px}
+.clue-locked svg{width:15px;height:15px;opacity:.6}
+
+/* modals */
+.modal-veil{position:absolute;inset:0;z-index:14;background:rgba(4,7,12,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.modal-veil.open{display:flex;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{width:min(760px,92%);max-height:84%;overflow:auto;background:linear-gradient(180deg,rgba(17,24,36,.97),rgba(11,16,25,.97));border:1px solid var(--line);border-radius:20px;padding:30px 34px;box-shadow:0 30px 90px rgba(0,0,0,.65)}
+.modal h2{font-size:16px;letter-spacing:4px;text-transform:uppercase;font-weight:900;margin-bottom:4px}
+.modal .sub{font-size:12px;color:var(--dim);letter-spacing:1px;margin-bottom:20px}
+.era-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.era-card{border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;background:linear-gradient(180deg,rgba(20,30,46,.6),rgba(13,19,30,.6));transition:.18s;position:relative;overflow:hidden}
+.era-card:hover{transform:translateY(-3px);border-color:var(--ec,#2ecc71);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.era-card.locked{opacity:.45;cursor:not-allowed;filter:saturate(.3)}
+.era-card.locked:hover{transform:none;border-color:var(--line)}
+.era-card .swatch{width:100%;height:54px;border-radius:10px;margin-bottom:12px;background:var(--ec2,#0d1522);border:1px solid rgba(255,255,255,.06)}
+.era-card h3{font-size:16px;font-weight:800;letter-spacing:1px}
+.era-card .era-sub{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--ec,#2ecc71);font-weight:700;margin:3px 0 8px}
+.era-card p{font-size:12.5px;color:var(--dim);line-height:1.55}
+.era-card .lock-tag{position:absolute;top:10px;right:12px;font-size:10px;letter-spacing:1px;color:var(--faint)}
+.terminal-line{font-family:'Consolas','Courier New',monospace;font-size:13px;line-height:1.85;color:#8ff0b8;white-space:pre-wrap;background:#07110c;border:1px solid #123522;border-radius:12px;padding:16px 18px;min-height:180px}
+.terminal-line .dim{color:#3f6b52}
+.terminal-line .warn{color:#ffd166}
+.terminal-line .hl{color:#2ecc71;font-weight:700}
+.modal-btns{margin-top:20px;display:flex;gap:12px;justify-content:flex-end}
+
+/* core puzzle */
+.core-art{display:flex;gap:12px;justify-content:center;margin:8px 0 22px}
+.core-art .chip{flex:1;max-width:170px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:14px 8px;background:rgba(20,30,46,.6);cursor:pointer;transition:.15s;position:relative}
+.core-art .chip:hover{transform:translateY(-3px)}
+.core-art .chip.sel{border-color:var(--green);box-shadow:0 0 24px rgba(46,204,113,.35)}
+.core-art .chip.placed{border-color:var(--green);opacity:.55;cursor:default;pointer-events:none}
+.core-art .chip .icon{width:44px;height:44px;margin:0 auto 8px;border-radius:10px;background:var(--ec2,#0d1522);display:flex;align-items:center;justify-content:center;font-size:20px}
+.core-art .chip .nm{font-size:12px;font-weight:800;letter-spacing:.5px}
+.core-art .chip .st{font-size:9.5px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.core-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.core-slot{border:2px dashed #2a3a52;border-radius:16px;padding:16px;text-align:center;cursor:pointer;min-height:104px;transition:.15s;background:rgba(10,16,26,.4)}
+.core-slot:hover{border-color:var(--cyan)}
+.core-slot.ready{border-color:var(--green);box-shadow:0 0 22px rgba(46,204,113,.25)}
+.core-slot.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.core-slot .slot-era{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);font-weight:800}
+.core-slot .slot-name{font-size:13.5px;font-weight:800;margin-top:8px;color:var(--ink)}
+.core-slot .slot-name.empty{color:var(--faint);font-weight:500;font-size:12px}
+.core-slot.fused{border-style:solid;border-color:var(--green);background:linear-gradient(180deg,rgba(30,70,45,.5),rgba(12,24,18,.5))}
+.core-slot.fused .slot-name{color:var(--green)}
+
+/* toast */
+#toast{position:absolute;top:66px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:20;background:rgba(9,16,10,.92);border:1px solid var(--green);color:#b9f5d2;padding:12px 26px;border-radius:12px;font-size:13.5px;font-weight:700;letter-spacing:1px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.warn{border-color:var(--red);color:#ffd7db;background:rgba(26,9,12,.92)}
+
+/* warp overlay */
+#warp-overlay{position:absolute;inset:0;z-index:16;display:none;pointer-events:none}
+#warp-overlay.active{display:block}
+
+/* END */
+#screen-end{flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(1000px 650px at 50% 20%, #131a3a 0%, #0a0e14 65%)}
+#end-canvas{position:absolute;inset:0;width:100%;height:100%}
+.end-wrap{position:relative;z-index:2;width:min(760px,92vw);text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+#end-text{font-size:16px;line-height:1.8;color:var(--ink);white-space:pre-wrap;min-height:180px;background:rgba(10,16,26,.6);border:1px solid var(--line);border-radius:18px;padding:26px 30px;backdrop-filter:blur(8px);text-align:left;width:100%}
+.end-title{font-size:clamp(34px,6vw,60px);font-weight:900;letter-spacing:6px;background:linear-gradient(180deg,#fff,#9fd8ff 60%,#2ecc71);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(46,204,113,.3))}
+.end-sub{font-size:12px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;font-weight:700}
+.restart{margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE ============ -->
+<div class="screen active" id="screen-title">
+  <canvas id="title-canvas"></canvas>
+  <div class="title-wrap">
+    <div class="logo-line">✦ A Temporal Mystery ✦</div>
+    <h1 class="logo">TIME<span class="warp">&nbsp;WARP</span></h1>
+    <div class="tagline">Jump through <b>three eras</b> · Hunt the clues · <b>Save the timeline</b></div>
+    <div class="hint-line">Six clues. Three guides. Three levels. One broken timeline. — Horace · Andromeda · Quantum</div>
+    <div class="diff-select">
+      <div class="diff-label">DIFFICULTY</div>
+      <div class="diff-btns">
+        <button class="diff-btn" data-diff="easy" onclick="setDiff('easy')">EASY</button>
+        <button class="diff-btn sel" data-diff="medium" onclick="setDiff('medium')">MEDIUM</button>
+        <button class="diff-btn" data-diff="hard" onclick="setDiff('hard')">HARD</button>
+      </div>
+    </div>
+    <button class="btn start-btn" id="btn-start">ENTER THE TIMELINE</button>
+  </div>
+  <div class="credits">TIME WARP v1.0 — click anywhere to start</div>
+</div>
+
+<!-- ============ BRIEFING ============ -->
+<div class="screen" id="screen-briefing">
+  <div class="brief-card">
+    <div class="brief-title">Transmission from the Chrono Corps</div>
+    <div id="brief-text"></div>
+    <div class="dossier-grid" id="dossier-grid" style="display:none"></div>
+    <div class="brief-next"><button class="btn" id="btn-brief-go" style="display:none">ENTER THE CHRONO LAB</button></div>
+    <div class="skip-note">press ESC to skip briefing</div>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div class="screen" id="screen-game">
+  <div id="game-wrap">
+    <canvas id="scene-canvas" width="1280" height="720"></canvas>
+    <div id="scanlines"></div>
+    <div id="darken"></div>
+    <div id="era-label"><div class="era-name" id="era-name">CHRONO LAB</div><div class="era-sub" id="era-sub">2026 · PRESENT</div></div>
+    <div id="objective">OBJECTIVE: Recover the Celestial Orrery — clues 0/2</div>
+    <div class="hud">
+      <div class="pill" id="level-pill">LVL 1</div>
+      <div class="pill" id="diff-pill">MEDIUM</div>
+      <div class="pill">CLUES <b id="clue-count">0/2</b></div>
+      <button class="hbtn" id="btn-journal" title="Journal (J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v18M12 8h4M12 12h4"/></svg></button>
+      <button class="hbtn" id="btn-jump" title="Time Machine (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
+      <button class="hbtn" id="btn-mute" title="Sound"><svg id="ico-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    </div>
+    <div id="hint-bar"></div>
+
+    <div id="dialogue-panel">
+      <div class="dlg" id="dlg-box">
+        <div class="avatar"><canvas id="dlg-portrait" width="148" height="148"></canvas></div>
+        <div class="body">
+          <div class="name" id="dlg-name">HORACE</div>
+          <div class="text" id="dlg-text"></div>
+          <div class="cont">▼ click to continue</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="journal-panel">
+      <div class="jrn-head"><h2>Chrono Journal</h2><button class="x" id="jrn-close">✕</button></div>
+      <div class="jrn-count">Clues recovered: <b id="jrn-count-b">0/6</b></div>
+      <div id="jrn-list"></div>
+    </div>
+
+    <div class="modal-veil" id="jump-veil">
+      <div class="modal">
+        <h2>Time Machine</h2>
+        <div class="sub">Select a destination. The warp field will hold stable for your investigation.</div>
+        <div class="era-grid" id="jump-grid"></div>
+      </div>
+    </div>
+
+    <div class="modal-veil" id="term-veil">
+      <div class="modal">
+        <h2>Lab Terminal</h2>
+        <div class="sub">CHRONO CORPS · SECURE LINK</div>
+        <div class="terminal-line" id="term-body"></div>
+        <div class="modal-btns">
+          <button class="btn ghost" id="term-close">CLOSE</button>
+          <button class="btn" id="term-core" style="display:none">⚡ INITIALIZE TIMELINE CORE</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-veil" id="core-veil">
+      <div class="modal">
+        <h2>Timeline Core</h2>
+        <div class="sub">The Chronophage tore three anchors from their moments. Return each artifact to its true era to close the wound.</div>
+        <div class="core-art" id="core-art"></div>
+        <div class="core-slots" id="core-slots"></div>
+        <div class="modal-btns"><button class="btn ghost" id="core-close">ABORT</button></div>
+      </div>
+    </div>
+
+    <div class="modal-veil" id="level-veil">
+      <div class="modal" style="text-align:center">
+        <h2 id="lvl-done-title">LEVEL 1 COMPLETE</h2>
+        <div class="sub" id="lvl-done-sub">The Celestial Orrery hums back to life...</div>
+        <button class="btn" id="lvl-done-go">CONTINUE</button>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+    <canvas id="warp-overlay"></canvas>
+  </div>
+</div>
+
+<!-- ============ END ============ -->
+<div class="screen" id="screen-end">
+  <canvas id="end-canvas"></canvas>
+  <div class="end-wrap">
+    <div class="end-sub" id="end-sub">Timeline stabilized · 09:41 UTC</div>
+    <div class="end-title" id="end-title">TIMELINE RESTORED</div>
+    <div id="end-text"></div>
+    <button class="btn restart" id="btn-restart">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script src="js/tw-data.js"></script>
+<script src="js/tw-draw.js"></script>
+<script src="js/tw-game.js"></script>
+</body>
+</html>
