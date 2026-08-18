@@ -24,6 +24,46 @@ var ecv=$('end-canvas'), ectx=ecv.getContext('2d');
 var dpcv=$('dlg-portrait'), dpctx=dpcv.getContext('2d');
 wov.width=1280; wov.height=720;
 
+/* ---------- character images (real full-body art) ---------- */
+var CHAR_IMGS={ horace:null, andromeda:null, quantum:null };
+function loadCharImages(){
+  ['horace','andromeda','quantum'].forEach(function(id){
+    var im=new Image();
+    im.onload=function(){ CHAR_IMGS[id]=im; };
+    im.src='img/'+id+'.png';
+  });
+}
+
+/* ---------- character voices (mp3) ---------- */
+var VOICES={};
+function ensureVoice(id){
+  if(!VOICES[id]){
+    try{
+      VOICES[id]=new Audio('audio/'+id+'.mp3');
+      VOICES[id].volume=0.9;
+      VOICES[id].preload='auto';
+    }catch(e){ VOICES[id]=null; }
+  }
+  return VOICES[id];
+}
+function playVoice(id){
+  var a=ensureVoice(id);
+  if(!a) return;
+  try{
+    if(AudioSys.isMuted()) return;
+    a.currentTime=0;
+    var p=a.play();
+    if(p&&p.catch) p.catch(function(){});
+  }catch(e){}
+}
+function stopVoice(id){
+  var a=VOICES[id];
+  if(a){ try{ a.pause(); }catch(e){} }
+}
+function stopAllVoices(){
+  for(var k in VOICES) stopVoice(k);
+}
+
 /* ---------- save / load ---------- */
 function loadSave(){
   try{
@@ -132,6 +172,7 @@ var AudioSys=(function(){
   }
   function stopAmb(){
     if(amb){
+      try{ if(amb.el){ amb.el.pause(); amb.el.currentTime=0; } }catch(e){}
       try{ if(amb.timer) clearInterval(amb.timer); amb.gain.gain.cancelScheduledValues(actx.currentTime); amb.gain.gain.linearRampToValueAtTime(0,actx.currentTime+0.25); }catch(e){}
       setTimeout(function(){ try{ amb.nodes.forEach(function(n){ try{n.disconnect();}catch(e){} }); }catch(e){} },350);
       amb=null;
@@ -144,11 +185,14 @@ var AudioSys=(function(){
     var nodes=[g];
     if(era==='lab'){ nodes.push(tone(55,'sine',0.02,8)); nodes.push(tone(110.5,'sine',0.007,8)); }
     else if(era==='london'){
-      nodes.push(tone(64,'sine',0.02,10));
-      var lfo=actx.createOscillator(), lg=actx.createGain();
-      lfo.frequency.value=0.18; lg.gain.value=0.008;
-      lfo.connect(lg); lg.connect(g); lfo.start(); nodes.push(lfo,lg);
-      amb={gain:g,nodes:nodes,timer:setInterval(function(){ tone(660,'sine',0.004,2.2); tone(880,'sine',0.003,2.6); },6500)};
+      // distant gunfire loop as the Whitechapel background sound
+      var la=null;
+      try{
+        la=new Audio('audio/london_amb.mp3');
+        la.loop=true; la.volume=0.3; la.preload='auto';
+        var lp=la.play(); if(lp&&lp.catch) lp.catch(function(){});
+      }catch(e){}
+      amb={gain:g,nodes:nodes,el:la,timer:null};
       g.gain.linearRampToValueAtTime(1,actx.currentTime+1.2);
       return;
     }
@@ -176,7 +220,7 @@ var AudioSys=(function(){
   function whoosh(){ if(!actx) return; noiseBurst(1.4,300,3200,0.5); tone(120,'sine',0.05,1.4,undefined,900); }
   function blip(f){ tone(f||520,'sine',0.06,0.18); }
   function chime(){ tone(523,'sine',0.07,1.2); setTimeout(function(){ tone(659,'sine',0.06,1.3); },180); setTimeout(function(){ tone(784,'sine',0.05,1.6); },360); }
-  function setMuted(m){ muted=m; if(master) master.gain.value=m?0:0.5; }
+  function setMuted(m){ muted=m; if(master) master.gain.value=m?0:0.5; if(amb&&amb.el){ try{ if(m){ amb.el.pause(); } else { var p=amb.el.play(); if(p&&p.catch) p.catch(function(){}); } }catch(e){} } }
   function isMuted(){ return muted; }
   return {init:init,startAmb:startAmb,stopAmb:stopAmb,whoosh:whoosh,blip:blip,chime:chime,setMuted:setMuted,isMuted:isMuted};
 })();
@@ -292,6 +336,9 @@ function renderDlgLine(){
   nameEl.style.color=m.color;
   nameEl.classList.toggle('glitchy',!!m.glitch);
   S.dlg.chars=0;
+  // characters speak with their own voice
+  if(l.who==='horace'||l.who==='andromeda'||l.who==='quantum') playVoice(l.who);
+  else stopAllVoices();
 }
 function dlgTick(dt){
   if(!S.dlg) return;
@@ -311,6 +358,7 @@ function dlgAdvance(){
   if(Math.floor(S.dlg.chars)<l.text.length){ S.dlg.chars=l.text.length; return; }
   S.dlg.idx++;
   if(S.dlg.idx>=S.dlg.lines.length){
+    stopAllVoices();
     var cb=S.dlg.onDone;
     S.dlg=null;
     $('dialogue-panel').classList.remove('open');
@@ -591,7 +639,7 @@ function initInput(){
     if(e.key==='Escape'){
       if(document.querySelector('.modal-veil.open')){ closeVeils(); return; }
       if($('journal-panel').classList.contains('open')){ $('journal-panel').classList.remove('open'); return; }
-      if(S.dlg){ S.dlg=null; $('dialogue-panel').classList.remove('open'); return; }
+      if(S.dlg){ stopAllVoices(); S.dlg=null; $('dialogue-panel').classList.remove('open'); return; }
       if(S.screen==='briefing'&&!S.briefDone){ skipBriefing(); }
       return;
     }
@@ -683,6 +731,7 @@ function loop(now){
 
 /* ---------- boot ---------- */
 loadSave();
+loadCharImages();
 document.querySelectorAll('.diff-btn').forEach(function(b){ b.classList.toggle('sel',b.getAttribute('data-diff')===S.diff); });
 initInput();
 requestAnimationFrame(loop);

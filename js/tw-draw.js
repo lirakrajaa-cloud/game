@@ -63,6 +63,27 @@ function drawChar(kind,ctx,x,y,s,t){
   ctx.restore();
 }
 
+/* ---- real character art: full-body sprite (falls back to canvas art) ---- */
+function drawCharSprite(kind,ctx,x,y,h,t){
+  var im=(typeof CHAR_IMGS!=='undefined')?CHAR_IMGS[kind]:null;
+  if(im&&im.complete&&im.naturalWidth>0){
+    var w=h*im.width/im.height;
+    var bob=Math.sin(t*(kind==='andromeda'?2.2:1.6))*2;
+    ctx.save();
+    // ground shadow
+    ctx.save(); ctx.globalAlpha=.32; ctx.fillStyle='#000';
+    ctx.beginPath(); ctx.ellipse(x,y+3,w*0.40,h*0.045,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+    // soft era-colored glow behind the figure so they pop from the dark
+    ctx.save(); ctx.globalAlpha=0.10+0.05*Math.sin(t*1.3);
+    ctx.fillStyle=CHARACTERS[kind].color;
+    ctx.beginPath(); ctx.ellipse(x,y-h*0.52,w*0.72,h*0.85,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+    ctx.drawImage(im,x-w/2,y-h+bob,w,h);
+    ctx.restore();
+  }else{
+    drawChar(kind,ctx,x,y,h/190,t);
+  }
+}
+
 function charHorace(ctx,t){
   var bob=Math.sin(t*1.6)*1.2, sway=Math.sin(t*0.9)*0.02;
   var check=((t+0.6)%5)<0.9; // every 5s checks pocket watch
@@ -264,8 +285,20 @@ function charQuantum(ctx,t){
 /* ================= PORTRAITS (dialogue/dossier) ================= */
 function drawPortrait(kind,ctx,w,h,t){
   ctx.clearRect(0,0,w,h);
-  var s=w/148;
-  ctx.save(); ctx.translate(w/2,h/2+6); ctx.scale(s,s);
+  var im=(typeof CHAR_IMGS!=='undefined')?CHAR_IMGS[kind]:null;
+  if(im&&im.complete&&im.naturalWidth>0){
+    // real art — show the WHOLE BODY, fitted into the frame
+    var pad=Math.max(4,w*0.06);
+    var s=Math.min((w-pad*2)/im.width,(h-pad*2)/im.height);
+    var dw=im.width*s, dh=im.height*s;
+    var bob=Math.sin(t*1.8)*1.2;
+    ctx.save();
+    ctx.drawImage(im,w/2-dw/2,h/2-dh/2+bob,dw,dh);
+    ctx.restore();
+    return;
+  }
+  var s2=w/148;
+  ctx.save(); ctx.translate(w/2,h/2+6); ctx.scale(s2,s2);
   if(kind==='horace'){ ctx.translate(0,26); charHorace(ctx,t); }
   else if(kind==='andromeda'){ ctx.translate(0,24); charAndromeda(ctx,t); }
   else if(kind==='quantum'){ ctx.translate(0,24); charQuantum(ctx,t); }
@@ -539,6 +572,8 @@ function drawLondon(ctx,t){
   ctx.fillStyle='#151019'; rr(ctx,1152,394,10,10,5); ctx.fill();
   ctx.fillStyle='#151019'; rr(ctx,1196,394,10,10,5); ctx.fill();
   ctx.restore();
+  // HORACE — full-body character art, standing outside his shop
+  drawCharSprite('horace',ctx,330,585,300,t);
   // THE RIFT (near church arch at right)
   drawRift(ctx,960,330,t);
   // drifting ash
@@ -675,6 +710,8 @@ function drawMetro(ctx,t){
   // canopy
   ctx.fillStyle='#0c1e30'; rr(ctx,300,470,320,26,8); ctx.fill();
   ctx.strokeStyle='rgba(34,211,238,.4)'; ctx.lineWidth=1.6; rr(ctx,300,470,320,26,8); ctx.stroke();
+  // ANDROMEDA-7 — full-body character art, waiting under the canopy
+  drawCharSprite('andromeda',ctx,350,585,290,t);
   // vault pedestal + glass case (violet residue)
   ctx.fillStyle='#0c1a2c'; rr(ctx,1060,420,90,60,8); ctx.fill();
   ctx.strokeStyle='rgba(167,139,250,.4)'; ctx.lineWidth=1.6; rr(ctx,1060,420,90,60,8); ctx.stroke();
@@ -802,6 +839,8 @@ function drawDrift(ctx,t){
   ctx.fillStyle='rgba(168,154,204,.5)'; ctx.font='600 10px Inter,system-ui'; ctx.textAlign='center';
   ctx.fillText('THE ANCHORS — KEPT SAFE',0,86);
   ctx.textAlign='left';
+  // QUANTUM — full-body character art at the heart of the shattered clock
+  drawCharSprite('quantum',ctx,640,600,315,t);
   // floating motes
   for(var f2=0;f2<18;f2++){
     var fx=(h(f2*6)+t*0.006)%1*1280, fy=h(f2*13)*720;
